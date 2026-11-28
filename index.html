@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suivi de projet 327</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta property="og:title" content="Suivi de projet 327">
+<meta property="og:description" content="Où en est votre site web, étape par étape.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,700;1,6..72,400;1,6..72,700&family=Inter:wght@300;400;500;600&display=swap">
+<style>
+/* Layout concept: editorial status board for one client project. Huge serif project name, a short
+   "how to read this page" legend, a row of numbered bubbles joined by arrows (vertical on phones), a detail panel
+   for the picked stage, the update log beside what the client needs to do, then a FAQ ordered by current stage.
+   Black and white only, same look as the 327 portfolio. */
+:root {
+  --surface: #0a0a0a;
+  --surface-2: #0e0e0e;
+  --card: #131313;
+  --card-hover: #1a1a1a;
+  --on-surface: #f0ede8;
+  --border: rgba(71, 71, 71, 0.4);
+  --border-card: rgba(71, 71, 71, 0.2);
+  --text-70: rgba(240, 237, 232, 0.7);
+  --text-50: rgba(240, 237, 232, 0.5);
+  --text-35: rgba(240, 237, 232, 0.35);
+  --font-headline: 'Newsreader', Georgia, serif;
+  --font-label: 'Inter', system-ui, sans-serif;
+  --gutter: 24px;
+  --section-y: 88px;
+  --bubble: 52px;
+  color-scheme: dark;
+}
+@media (min-width: 768px) { :root { --gutter: 48px; --section-y: 120px; --bubble: 64px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--surface); }
+body {
+  margin: 0; background: var(--surface); color: var(--on-surface);
+  font-family: var(--font-label); font-size: 16px; line-height: 1.5;
+  overflow-x: hidden; -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+::selection { background: #fff; color: #0a0a0a; }
+a:focus-visible, button:focus-visible, summary:focus-visible { outline: 1px solid #fff; outline-offset: 4px; }
+
+.pad-x { padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }
+.label { font-family: var(--font-label); text-transform: uppercase; letter-spacing: 0.15em; font-size: 0.625rem; line-height: 1.5; }
+
+@media (hover: hover) and (pointer: fine) { body, a, button, summary { cursor: none; } }
+.custom-cursor {
+  display: none; width: 20px; height: 20px; border: 1px solid #fff; border-radius: 50%;
+  position: fixed; top: -100px; left: -100px; pointer-events: none; z-index: 9999;
+  transform: translate(-50%, -50%); background: transparent; opacity: 0;
+  transition: width .15s ease-out, height .15s ease-out, background-color .15s ease-out, opacity .2s ease;
+}
+.custom-cursor.on { opacity: 1; }
+.custom-cursor.hovered { width: 48px; height: 48px; background: rgba(255, 255, 255, 0.1); }
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) { .custom-cursor { display: block; } }
+
+/* Demo banner */
+.demo-bar { background: #f0ede8; color: #0a0a0a; text-align: center; padding: 8px 16px; padding-top: calc(8px + env(safe-area-inset-top, 0px)); position: relative; z-index: 60; }
+.demo-bar[hidden] { display: none !important; }
+
+/* Nav */
+.nav {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(10, 10, 10, 0.8); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding-top: 20px; padding-bottom: 20px;
+}
+.nav-logo { font-family: var(--font-headline); font-weight: 700; font-size: 1.25rem; letter-spacing: -0.05em; }
+.nav-mid { color: var(--text-50); display: none; }
+.nav-right { color: var(--text-50); text-align: right; }
+@media (min-width: 768px) { .nav-mid { display: block; } }
+
+/* Hero */
+.hero { padding-top: 96px; padding-bottom: 72px; }
+@media (min-width: 768px) { .hero { padding-top: 144px; padding-bottom: 96px; } }
+.hero-kicker { color: var(--text-50); margin-bottom: 28px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.hero-kicker .dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; display: inline-block; animation: blink 2s ease-in-out infinite; }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+.hero h1 {
+  font-family: var(--font-headline); font-weight: 700;
+  font-size: clamp(2.75rem, 11vw, 9.5rem); letter-spacing: -0.05em; line-height: 0.88; color: #fff;
+  overflow-wrap: break-word; animation: rise .9s cubic-bezier(.16, 1, .3, 1) both;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+.meta { margin-top: 64px; display: grid; grid-template-columns: 1fr; gap: 32px; border-top: 1px solid var(--border); padding-top: 28px; animation: rise .9s .15s cubic-bezier(.16, 1, .3, 1) both; }
+@media (min-width: 768px) { .meta { grid-template-columns: 1.4fr 1fr 1fr; gap: 48px; margin-top: 88px; } }
+.meta-item { min-width: 0; }
+.meta-item .label { color: var(--text-50); display: block; margin-bottom: 12px; }
+.meta-big { font-family: var(--font-headline); font-weight: 700; font-size: clamp(2.5rem, 6vw, 4.5rem); letter-spacing: -0.05em; line-height: 1; color: #fff; }
+.meta-val { font-family: var(--font-headline); font-size: 1.5rem; line-height: 1.2; letter-spacing: -0.02em; color: #fff; }
+.meta-sub { margin-top: 12px; font-size: 0.8125rem; color: var(--text-50); }
+.bar { height: 2px; background: rgba(255, 255, 255, 0.12); margin-top: 20px; max-width: 420px; }
+.bar i { display: block; height: 100%; width: 0; background: #fff; transition: width 1.3s cubic-bezier(.16, 1, .3, 1); }
+
+/* Welcome / how to read */
+.welcome { padding-top: var(--section-y); padding-bottom: var(--section-y); border-top: 1px solid var(--border); background: var(--surface); }
+.welcome-head { display: grid; grid-template-columns: 1fr; gap: 28px; margin-bottom: 64px; }
+.welcome h2 { font-family: var(--font-headline); font-weight: 400; font-size: clamp(2rem, 5.5vw, 4rem); letter-spacing: -0.05em; line-height: 1; color: #fff; overflow-wrap: break-word; }
+.welcome-head p { font-size: 1.0625rem; line-height: 1.65; color: var(--text-70); max-width: 34rem; align-self: end; }
+@media (min-width: 768px) { .welcome-head { grid-template-columns: repeat(5, 1fr); gap: 64px; } .welcome-head h2 { grid-column: span 3; } .welcome-head p { grid-column: span 2; } }
+.how { --how-gap: 48px; display: grid; grid-template-columns: 1fr; gap: 40px; }
+@media (min-width: 768px) { .how { grid-template-columns: repeat(3, 1fr); gap: var(--how-gap); } }
+.how-item { position: relative; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.mini { width: 36px; height: 36px; border-radius: 50%; border: 1px solid; display: grid; place-items: center; font-family: var(--font-headline); font-size: 1rem; line-height: 1; }
+.mini.done { background: #fff; color: #0a0a0a; border-color: #fff; }
+.mini.current { border-color: #fff; color: #fff; animation: ring 2.4s ease-out infinite; }
+.mini.upcoming { border-color: rgba(240, 237, 232, 0.22); color: var(--text-35); }
+.how-title { font-family: var(--font-headline); font-size: 1.5rem; letter-spacing: -0.03em; line-height: 1.15; color: #fff; }
+.how-text { color: var(--text-70); font-size: 0.9375rem; line-height: 1.6; }
+@media (min-width: 768px) {
+  .how-item:not(:last-child)::after { content: ""; position: absolute; top: 18px; left: 52px; right: calc(-1 * var(--how-gap) + 16px); border-top: 1px solid rgba(240, 237, 232, 0.3); }
+  .how-item:not(:last-child)::before { content: ""; position: absolute; top: 14px; right: calc(-1 * var(--how-gap) + 16px); width: 7px; height: 7px; border-top: 1px solid rgba(240, 237, 232, 0.5); border-right: 1px solid rgba(240, 237, 232, 0.5); transform: rotate(45deg); }
+}
+
+/* Stages */
+.stages { background: var(--surface-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding-top: var(--section-y); padding-bottom: var(--section-y); }
+.sec-head { display: flex; flex-direction: column; gap: 10px; margin-bottom: 56px; }
+.sec-head h2 { font-family: var(--font-headline); font-weight: 700; font-size: 2.25rem; line-height: 1; text-transform: uppercase; letter-spacing: -0.05em; color: #fff; }
+.sec-head .label { color: rgba(240, 237, 232, 0.4); }
+@media (min-width: 768px) {
+  .sec-head { flex-direction: row; justify-content: space-between; align-items: baseline; margin-bottom: 72px; }
+  .sec-head h2 { font-size: 3.5rem; }
+}
+
+.steps { display: flex; flex-direction: column; align-items: flex-start; }
+.step { display: block; }
+.step-btn { display: flex; flex-direction: row; align-items: center; gap: 18px; text-align: left; padding: 0; }
+.bubble {
+  width: var(--bubble); height: var(--bubble); border-radius: 50%; flex: none;
+  display: grid; place-items: center; border: 1px solid; position: relative;
+  font-family: var(--font-headline); font-size: 1.5rem; line-height: 1;
+  transition: transform .3s ease, background-color .3s ease, color .3s ease, border-color .3s ease;
+}
+.step-btn:hover .bubble { transform: scale(1.07); }
+.step.done .bubble { background: #fff; color: #0a0a0a; border-color: #fff; }
+.step.current .bubble { border-color: #fff; color: #fff; animation: ring 2.4s ease-out infinite; }
+.step.upcoming .bubble { border-color: rgba(240, 237, 232, 0.22); color: var(--text-35); }
+@keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.35); } 70%, 100% { box-shadow: 0 0 0 20px rgba(255, 255, 255, 0); } }
+.step-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.step-name { color: var(--text-70); padding-bottom: 4px; border-bottom: 1px solid transparent; align-self: flex-start; transition: color .3s ease, border-color .3s ease; }
+.step.sel .step-name, .step-btn:hover .step-name { color: #fff; }
+.step.sel .step-name { border-bottom-color: #fff; }
+.step-status { font-family: var(--font-headline); font-style: italic; font-size: 0.9375rem; color: var(--text-50); }
+.step.current .step-status { color: #fff; }
+
+.arrow { color: rgba(240, 237, 232, 0.22); width: 0; height: 32px; margin-left: calc(var(--bubble) / 2); border-left: 1px solid currentColor; position: relative; }
+.arrow.on { color: #fff; }
+.arrow::after { content: ""; position: absolute; bottom: -1px; left: -4px; width: 7px; height: 7px; border-top: 1px solid currentColor; border-right: 1px solid currentColor; transform: rotate(135deg); }
+
+@media (min-width: 768px) {
+  .steps { flex-direction: row; align-items: flex-start; }
+  .step { flex: none; width: 128px; }
+  .step-btn { flex-direction: column; gap: 16px; width: 100%; text-align: center; }
+  .step-text { align-items: center; }
+  .step-name { align-self: center; }
+  .arrow { flex: 1; width: auto; height: 0; margin: calc(var(--bubble) / 2) 0 0; border-left: 0; border-top: 1px solid currentColor; min-width: 24px; }
+  .arrow::after { bottom: auto; left: auto; right: -1px; top: -4px; transform: rotate(45deg); }
+}
+
+/* Detail panel */
+.detail { margin-top: 72px; border-top: 1px solid var(--border); padding-top: 48px; display: grid; grid-template-columns: 1fr; gap: 40px; }
+@media (min-width: 768px) { .detail { grid-template-columns: repeat(5, 1fr); gap: 64px; margin-top: 96px; padding-top: 64px; } .detail-main { grid-column: span 3; } .detail-side { grid-column: span 2; } }
+.detail-main, .detail-side { min-width: 0; animation: rise .5s cubic-bezier(.16, 1, .3, 1) both; }
+.detail-eyebrow { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 24px; color: var(--text-50); }
+.pill { border: 1px solid rgba(240, 237, 232, 0.25); padding: 4px 12px; color: var(--text-70); font-size: 0.5625rem; letter-spacing: 0.15em; text-transform: uppercase; }
+.pill.done { background: #fff; border-color: #fff; color: #0a0a0a; }
+.pill.current { border-color: #fff; color: #fff; }
+.detail h3 { font-family: var(--font-headline); font-weight: 400; font-size: clamp(2rem, 6vw, 4.5rem); letter-spacing: -0.05em; line-height: 1; color: #fff; overflow-wrap: break-word; }
+.detail-sum { margin-top: 24px; font-size: 1.0625rem; line-height: 1.65; color: var(--text-70); max-width: 38rem; }
+.detail-date { margin-top: 28px; color: var(--text-50); border-left: 1px solid #fff; padding-left: 16px; display: inline-block; }
+.tasks-title { color: var(--text-50); margin-bottom: 8px; display: flex; justify-content: space-between; gap: 12px; }
+.task { display: flex; gap: 14px; align-items: flex-start; padding: 16px 0; border-bottom: 1px solid var(--border); font-size: 0.9375rem; line-height: 1.45; color: var(--text-70); }
+.task .tick { flex: none; width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(240, 237, 232, 0.3); display: grid; place-items: center; margin-top: 1px; }
+.task.done { color: #fff; }
+.task.done .tick { background: #fff; border-color: #fff; color: #0a0a0a; }
+.stage-bar { margin-top: 28px; }
+.stage-bar .row { display: flex; justify-content: space-between; color: var(--text-50); margin-bottom: 10px; }
+.stage-bar .bar { max-width: none; margin-top: 0; }
+
+/* Lower grid */
+.lower { padding-top: var(--section-y); padding-bottom: var(--section-y); display: grid; grid-template-columns: 1fr; gap: 72px; }
+@media (min-width: 768px) { .lower { grid-template-columns: repeat(5, 1fr); gap: 64px; } .log-col { grid-column: span 3; } .aside-col { grid-column: span 2; } }
+.lower h2, .faq h2 { font-family: var(--font-headline); font-weight: 700; font-size: 2.25rem; line-height: 1; text-transform: uppercase; letter-spacing: -0.05em; color: #fff; margin-bottom: 40px; }
+.lower .block + .block { margin-top: 64px; }
+.log-col, .aside-col { min-width: 0; }
+.log-item { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 24px 0; border-top: 1px solid var(--border); }
+.log-item:last-child { border-bottom: 1px solid var(--border); }
+@media (min-width: 640px) { .log-item { grid-template-columns: 150px 1fr; gap: 24px; } }
+.log-date { color: var(--text-50); padding-top: 6px; }
+.log-title { font-family: var(--font-headline); font-size: 1.5rem; letter-spacing: -0.03em; line-height: 1.15; color: #fff; }
+.log-text { margin-top: 8px; color: var(--text-70); line-height: 1.6; font-size: 0.9375rem; }
+.todo { display: flex; flex-direction: column; }
+.todo li { display: flex; gap: 14px; align-items: flex-start; padding: 16px 0; border-top: 1px solid var(--border); color: var(--text-70); font-size: 0.9375rem; line-height: 1.5; }
+.todo li:last-child { border-bottom: 1px solid var(--border); }
+.todo .sq { flex: none; width: 14px; height: 14px; border: 1px solid rgba(240, 237, 232, 0.4); margin-top: 4px; }
+.empty { color: var(--text-50); font-family: var(--font-headline); font-style: italic; font-size: 1.125rem; padding: 16px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.preview {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  background: var(--card); border: 1px solid var(--border-card); padding: 24px 28px;
+  font-family: var(--font-headline); font-size: 1.5rem; letter-spacing: -0.03em; color: #fff;
+  transition: background-color .4s ease;
+}
+.preview:hover { background: var(--card-hover); }
+.preview svg { flex: none; transition: transform .4s ease; }
+.preview:hover svg { transform: translateX(8px); }
+
+/* FAQ */
+.faq { padding-top: var(--section-y); padding-bottom: var(--section-y); background: var(--surface-2); border-top: 1px solid var(--border); }
+.faq-head { display: flex; flex-direction: column; gap: 10px; margin-bottom: 48px; }
+.faq-head h2 { margin-bottom: 0; }
+.faq-head .label { color: rgba(240, 237, 232, 0.4); }
+@media (min-width: 768px) { .faq-head { flex-direction: row; justify-content: space-between; align-items: baseline; } .faq h2 { font-size: 3.5rem; } }
+.faq-list { border-bottom: 1px solid var(--border); max-width: 60rem; }
+.faq details { border-top: 1px solid var(--border); }
+.faq summary { list-style: none; display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: center; padding: 26px 0; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq-tag { display: block; color: var(--text-50); margin-bottom: 8px; }
+.faq-q { font-family: var(--font-headline); font-size: clamp(1.25rem, 3vw, 1.75rem); letter-spacing: -0.03em; line-height: 1.2; color: var(--text-70); transition: color .3s ease; overflow-wrap: break-word; }
+.faq summary:hover .faq-q, .faq details[open] .faq-q { color: #fff; }
+.faq-plus { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(240, 237, 232, 0.3); display: grid; place-items: center; flex: none; transition: transform .35s ease, background-color .3s ease, color .3s ease; }
+.faq details[open] .faq-plus { transform: rotate(45deg); background: #fff; color: #0a0a0a; border-color: #fff; }
+.faq-a { padding: 0 0 30px; max-width: 44rem; color: var(--text-70); line-height: 1.7; font-size: 1rem; }
+
+/* Contact */
+.contact { padding-top: var(--section-y); padding-bottom: var(--section-y); text-align: center; border-top: 1px solid var(--border); background: var(--surface); }
+.contact .label { display: block; margin-bottom: 32px; letter-spacing: 0.35em; color: var(--text-35); }
+.contact-big { font-family: var(--font-headline); font-weight: 700; font-size: clamp(2.25rem, 8vw, 6.5rem); letter-spacing: -0.05em; line-height: 1; color: #fff; }
+.contact-mail { display: inline-block; margin-top: 32px; font-family: var(--font-headline); font-size: clamp(1.25rem, 3vw, 2rem); letter-spacing: -0.03em; color: var(--text-70); border-bottom: 1px solid var(--border); padding-bottom: 8px; position: relative; transition: color .3s ease; overflow-wrap: anywhere; }
+.contact-mail:hover { color: #fff; }
+.contact-mail::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 0; height: 2px; background: #fff; transition: width .5s ease; }
+.contact-mail:hover::after { width: 100%; }
+.contact-wa { display: inline-block; margin-top: 28px; border: 1px solid rgba(240, 237, 232, 0.3); padding: 12px 28px; color: var(--on-surface); transition: background-color .3s ease, color .3s ease; }
+.contact-wa:hover { background: #fff; color: #0a0a0a; }
+.contact-wa[hidden] { display: none !important; }
+
+/* Footer */
+.footer { border-top: 1px solid var(--border); padding-top: 56px; padding-bottom: 56px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 24px; }
+.footer .logo { font-family: var(--font-headline); font-weight: 700; font-size: 1.125rem; letter-spacing: -0.05em; }
+.footer .small { font-size: 0.5625rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-35); }
+@media (min-width: 768px) { .footer { flex-direction: row; } }
+
+.js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s ease; }
+.js .reveal.visible { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .step.current .bubble, .mini.current, .hero-kicker .dot { animation: none; }
+  .hero h1, .meta, .detail-main, .detail-side { animation: none; }
+  .js .reveal { opacity: 1; transform: none; transition: none; }
+  .bar i { transition: none; }
+  html { scroll-behavior: auto; }
+}
+</style>
+
+<div class="custom-cursor" aria-hidden="true"></div>
+
+<div class="demo-bar label" id="demo-bar" hidden>Exemple de présentation. Remplacez les infos dans le bloc PROJET du fichier, puis mettez demo: false.</div>
+
+<nav class="nav pad-x" aria-label="Navigation">
+  <div class="nav-logo">327</div>
+  <div class="nav-mid label">Suivi de projet</div>
+  <div class="nav-right label" id="nav-updated"></div>
+</nav>
+
+<header class="hero pad-x">
+  <div class="hero-kicker label"><span class="dot" aria-hidden="true"></span><span id="kicker"></span></div>
+  <h1 id="project-name"></h1>
+  <div class="meta">
+    <div class="meta-item">
+      <span class="label">Avancement global</span>
+      <div class="meta-big" id="overall">0%</div>
+      <div class="bar" aria-hidden="true"><i id="overall-bar"></i></div>
+      <p class="meta-sub" id="overall-sub"></p>
+    </div>
+    <div class="meta-item">
+      <span class="label">Livraison estimée</span>
+      <div class="meta-val" id="delivery"></div>
+    </div>
+    <div class="meta-item">
+      <span class="label">Dernière mise à jour</span>
+      <div class="meta-val" id="updated"></div>
+    </div>
+  </div>
+</header>
+
+<section class="welcome pad-x" aria-label="Bienvenue">
+  <div class="welcome-head">
+    <h2 class="reveal" id="welcome-title"></h2>
+    <p class="reveal reveal-delay-2" id="welcome-text"></p>
+  </div>
+  <ol class="how">
+    <li class="how-item reveal">
+      <span class="mini done" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <div class="how-title">Les bulles</div>
+      <p class="how-text">Chaque bulle est une étape. Une bulle pleine est terminée, une bulle qui pulse est en cours, une bulle vide est à venir.</p>
+    </li>
+    <li class="how-item reveal">
+      <span class="mini current" aria-hidden="true">2</span>
+      <div class="how-title">Le détail</div>
+      <p class="how-text">Cliquez sur une étape pour voir ce qu'elle comprend, ce qui est fait et ce qui reste.</p>
+    </li>
+    <li class="how-item reveal">
+      <span class="mini upcoming" aria-hidden="true">3</span>
+      <div class="how-title">Votre part</div>
+      <p class="how-text">Plus bas, la liste de ce dont j'ai besoin de votre côté, et les réponses aux questions qui reviennent le plus souvent.</p>
+    </li>
+  </ol>
+</section>
+
+<section class="stages pad-x" id="etapes">
+  <div class="sec-head">
+    <h2>Les étapes</h2>
+    <span class="label">Cliquez sur une bulle pour voir le détail</span>
+  </div>
+  <ol class="steps" id="steps"></ol>
+  <div class="detail" id="detail" aria-live="polite"></div>
+</section>
+
+<section class="lower pad-x">
+  <div class="log-col">
+    <h2>Journal</h2>
+    <div id="log"></div>
+  </div>
+  <div class="aside-col">
+    <div class="block">
+      <h2>De votre côté</h2>
+      <ul class="todo" id="todo"></ul>
+    </div>
+    <div class="block" id="preview-block" hidden>
+      <h2>Aperçu</h2>
+      <a class="preview" id="preview-link" href="#" target="_blank" rel="noopener noreferrer">
+        <span>Voir la version de test</span>
+        <svg width="32" height="32" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M6 24h36M30 12l12 12-12 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="faq pad-x" id="faq">
+  <div class="faq-head">
+    <h2>Questions fréquentes</h2>
+    <span class="label">Celles de l'étape en cours passent en premier</span>
+  </div>
+  <div class="faq-list" id="faq-list"></div>
+</section>
+
+<section class="contact pad-x">
+  <span class="label reveal">Une question?</span>
+  <div class="contact-big reveal">Écrivez-moi.</div>
+  <a class="contact-mail reveal" id="contact-mail" href="#"></a><br>
+  <a class="contact-wa label reveal" id="contact-wa" href="#" target="_blank" rel="noopener noreferrer" hidden>Écrire sur WhatsApp</a>
+</section>
+
+<footer class="footer pad-x">
+  <div class="logo">327</div>
+  <div class="small">©2026 327</div>
+  <div class="small">Suivi de projet</div>
+</footer>
+
+<script>
+/* ============================================================
+   PROJET : c'est ici que vous modifiez tout, rien d'autre à toucher.
+   Dates au format "AAAA-MM-JJ" (ou "AAAA-MM" si le jour n'est pas connu).
+   Statut d'une étape : "done", "current" ou "upcoming".
+   Les pourcentages se calculent tout seuls à partir des tâches cochées (ok: true).
+   Livraison : mettez une date dans "livraison" quand elle est connue, sinon le texte de "livraisonTexte" s'affiche.
+   FAQ : "etape" = numéro de l'étape (0 = la première) ou null pour une question générale.
+   Mettez demo: true pour afficher la bannière "exemple", demo: false pour un vrai client.
+   ============================================================ */
+const PROJET = {
+  demo: false,
+  client: "Me Elizabeth Jacquart",
+  nom: "Nouveau site web",
+  bienvenue: "Bienvenue, Me Jacquart.",
+  intro: "Cette page est mise à jour à chaque avancée du projet. Pas besoin de demander où on en est : tout est ici, étape par étape.",
+  livraison: "",
+  livraisonTexte: "3 semaines après le premier versement",
+  misAJour: "2026-11-28",
+  apercuUrl: "",
+  email: "souhaylfars@gmail.com",
+  whatsapp: "",
+  etapes: [
+    {
+      titre: "Cadrage", statut: "done",
+      resume: "On a passé en revue votre site actuel, choisi les parcours à mettre de l'avant et gardé votre bordeaux ainsi que vos coordonnées.",
+      taches: [
+        { t: "Revue de votre site actuel", ok: true },
+        { t: "Parcours par situation : travail, études, visite, famille, résidence permanente, asile", ok: true },
+        { t: "Identité visuelle : bordeaux et coordonnées conservés", ok: true }
+      ]
+    },
+    {
+      titre: "Maquette", statut: "done",
+      resume: "La maquette bilingue du nouveau site est faite et approuvée.",
+      taches: [
+        { t: "Maquette de la page d'accueil", ok: true },
+        { t: "Formulaire d'évaluation en 4 étapes", ok: true },
+        { t: "Version française et version anglaise", ok: true },
+        { t: "Approbation de la maquette", ok: true }
+      ]
+    },
+    {
+      titre: "Développement", statut: "current",
+      resume: "Le vrai site se construit page par page, en français et en anglais, chaque langue avec sa propre adresse.",
+      taches: [
+        { t: "Page d'accueil", ok: true },
+        { t: "Page Autres domaines", ok: true },
+        { t: "Politique de confidentialité", ok: true },
+        { t: "Formulaire d'évaluation en 4 étapes", ok: true },
+        { t: "Affichage sur téléphone", ok: true },
+        { t: "Envoi des demandes vers le courriel du cabinet", ok: false },
+        { t: "Lien de prise de rendez-vous (Microsoft Bookings)", ok: false }
+      ]
+    },
+    {
+      titre: "Révisions", statut: "upcoming",
+      resume: "Vous parcourez le site et on corrige ensemble ce qui doit l'être.",
+      taches: [
+        { t: "Validation des textes encore marqués « à confirmer »", ok: false },
+        { t: "Vos retours sur la version de test", ok: false },
+        { t: "Corrections", ok: false },
+        { t: "Validation finale", ok: false }
+      ]
+    },
+    {
+      titre: "Mise en ligne", statut: "upcoming",
+      resume: "Hébergement, branchement de jacquartlaw.com sans toucher à votre courriel, derniers tests et lancement.",
+      taches: [
+        { t: "Hébergement du site", ok: false },
+        { t: "Branchement du domaine, courriel intact", ok: false },
+        { t: "Test d'un vrai envoi de formulaire", ok: false },
+        { t: "Lancement", ok: false }
+      ]
+    }
+  ],
+  aFaire: [
+    "Relire et confirmer les textes encore marqués « à confirmer »",
+    "Me donner le lien de votre page Microsoft Bookings, pour les boutons de rendez-vous",
+    "Prévoir un moment avec la personne qui administre votre Microsoft 365, pour connecter les formulaires",
+    "Au moment de la mise en ligne : me donner accès à l'endroit où le domaine jacquartlaw.com est géré"
+  ],
+  journal: [
+    { date: "2026-11-25", titre: "Site construit en français et en anglais", texte: "L'accueil, la page Autres domaines, l'évaluation en 4 étapes et la politique de confidentialité existent maintenant dans les deux langues, avec un affichage adapté au téléphone." },
+    { date: "2026-11", titre: "Maquette approuvée", texte: "La maquette bilingue du nouveau site est validée. La construction du vrai site commence." },
+    { date: "2026-11", titre: "Cadrage terminé", texte: "Votre site actuel a été passé en revue et les parcours à mettre de l'avant sont choisis." }
+  ],
+  faq: [
+    { etape: null, q: "Quand le site sera-t-il prêt?", a: "Trois semaines après le premier versement. La date exacte apparaîtra en haut de cette page dès que le versement est reçu." },
+    { etape: null, q: "Comment fonctionne le paiement?", a: "En deux versements : 50 % au départ et 50 % à la fin du projet." },
+    { etape: 2, q: "Pourquoi le site est-il construit page par page?", a: "Chaque page existe en français et en anglais, avec sa propre adresse. Ça aide Google à bien classer les deux versions, et ça me permet de vous montrer le travail au fur et à mesure." },
+    { etape: 2, q: "Où vont les demandes envoyées par le formulaire?", a: "Elles arrivent par courriel dans le Microsoft 365 du cabinet. Cette connexion se fait avec la personne qui administre votre compte Microsoft, et elle est testée avant la mise en ligne." },
+    { etape: 2, q: "Comment réserver un rendez-vous depuis le site?", a: "Les boutons « Réserver » mènent à votre page Microsoft Bookings. Pour ça, j'ai besoin du lien public de cette page." },
+    { etape: 3, q: "Comment demander des changements?", a: "Pendant l'étape Révisions, vous parcourez la version de test et vous me dites ce que vous voulez ajuster. On corrige ensemble avant le lancement." },
+    { etape: 4, q: "Mon courriel Outlook risque-t-il d'être touché par la mise en ligne?", a: "Non. Pour brancher jacquartlaw.com au nouveau site, je change seulement les réglages du site web. Ceux de votre courriel restent tels quels." },
+    { etape: null, q: "Et la confidentialité des données?", a: "Chaque formulaire a une case de consentement, et la politique de confidentialité est publiée en français et en anglais. Le site n'utilise aucun témoin de suivi ni outil publicitaire." }
+  ]
+};
+/* ============================================================ */
+
+(function () {
+  document.documentElement.classList.add('js');
+  var P = PROJET;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var fmt = function (iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || '');
+    if (m) return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('fr-CA', { day: 'numeric', month: 'long', year: 'numeric' });
+    var ym = /^(\d{4})-(\d{2})$/.exec(iso || '');
+    if (ym) return new Date(+ym[1], +ym[2] - 1, 1).toLocaleDateString('fr-CA', { month: 'long', year: 'numeric' });
+    return iso || '';
+  };
+  var safeUrl = function (u) { return /^https?:\/\//i.test(u || '') ? u : ''; };
+  var STATUS = { done: 'Terminé', current: 'En cours', upcoming: 'À venir' };
+  var CHECK = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var CHECK_S = '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var PLUS = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>';
+
+  var E = P.etapes;
+  var doneOf = function (s) { return s.taches.filter(function (t) { return t.ok; }).length; };
+  var pct = function (s) { return s.taches.length ? Math.round(doneOf(s) / s.taches.length * 100) : (s.statut === 'done' ? 100 : 0); };
+  var totalTasks = E.reduce(function (a, s) { return a + s.taches.length; }, 0);
+  var totalDone = E.reduce(function (a, s) { return a + doneOf(s); }, 0);
+  var overall = totalTasks ? Math.round(totalDone / totalTasks * 100) : 0;
+
+  document.title = P.client + ' · Suivi de projet 327';
+  $('demo-bar').hidden = !P.demo;
+  $('nav-updated').textContent = 'Mis à jour le ' + fmt(P.misAJour);
+  $('kicker').textContent = 'Suivi de projet pour ' + P.client;
+  $('project-name').textContent = P.nom;
+  $('welcome-title').textContent = P.bienvenue;
+  $('welcome-text').textContent = P.intro;
+  $('overall').textContent = overall + '%';
+  $('overall-sub').textContent = totalDone + ' tâches sur ' + totalTasks + ' terminées';
+  $('delivery').textContent = P.livraison ? fmt(P.livraison) : P.livraisonTexte;
+  $('updated').textContent = fmt(P.misAJour);
+  requestAnimationFrame(function () { setTimeout(function () { $('overall-bar').style.width = overall + '%'; }, 250); });
+
+  var cur = E.findIndex(function (s) { return s.statut === 'current'; });
+  if (cur < 0) { cur = E.length - 1; for (var k = 0; k < E.length; k++) { if (E[k].statut !== 'done') { cur = k; break; } } }
+  var sel = cur;
+
+  $('steps').innerHTML = E.map(function (s, i) {
+    var arrow = i ? '<li class="arrow' + (E[i - 1].statut === 'done' ? ' on' : '') + '" aria-hidden="true"></li>' : '';
+    return arrow + '<li class="step ' + esc(s.statut) + '" data-i="' + i + '">' +
+      '<button type="button" class="step-btn" data-i="' + i + '"' + (s.statut === 'current' ? ' aria-current="step"' : '') + '>' +
+      '<span class="bubble">' + (s.statut === 'done' ? CHECK : (i + 1)) + '</span>' +
+      '<span class="step-text"><span class="label step-name">' + esc(s.titre) + '</span><span class="step-status">' + STATUS[s.statut] + '</span></span>' +
+      '</button></li>';
+  }).join('');
+
+  function renderDetail(i) {
+    var s = E[i];
+    $('detail').innerHTML =
+      '<div class="detail-main">' +
+        '<div class="detail-eyebrow label"><span>Étape ' + (i + 1) + ' sur ' + E.length + '</span><span class="pill ' + esc(s.statut) + '">' + STATUS[s.statut] + '</span></div>' +
+        '<h3>' + esc(s.titre) + '</h3>' +
+        '<p class="detail-sum">' + esc(s.resume) + '</p>' +
+        (s.dates ? '<span class="detail-date label">' + esc(s.dates) + '</span>' : '') +
+      '</div>' +
+      '<div class="detail-side">' +
+        '<div class="tasks-title label"><span>Ce que ça comprend</span><span>' + doneOf(s) + '/' + s.taches.length + '</span></div>' +
+        s.taches.map(function (t) { return '<div class="task' + (t.ok ? ' done' : '') + '"><span class="tick">' + (t.ok ? CHECK_S : '') + '</span><span>' + esc(t.t) + '</span></div>'; }).join('') +
+        '<div class="stage-bar"><div class="row label"><span>Avancement de l\'étape</span><span>' + pct(s) + '%</span></div><div class="bar"><i style="width:' + pct(s) + '%"></i></div></div>' +
+      '</div>';
+    document.querySelectorAll('.step').forEach(function (li) { li.classList.toggle('sel', +li.getAttribute('data-i') === i); });
+    document.querySelectorAll('.step-btn').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.getAttribute('data-i') === i)); });
+  }
+  $('steps').addEventListener('click', function (e) {
+    var b = e.target.closest('.step-btn');
+    if (!b) return;
+    sel = +b.getAttribute('data-i');
+    renderDetail(sel);
+  });
+  renderDetail(sel);
+
+  $('log').innerHTML = P.journal.length ? P.journal.map(function (l) {
+    return '<article class="log-item"><div class="log-date label">' + esc(fmt(l.date)) + '</div><div><div class="log-title">' + esc(l.titre) + '</div><p class="log-text">' + esc(l.texte) + '</p></div></article>';
+  }).join('') : '<p class="empty">Aucune mise à jour pour l\'instant.</p>';
+
+  $('todo').innerHTML = P.aFaire.length ? P.aFaire.map(function (t) { return '<li><span class="sq"></span><span>' + esc(t) + '</span></li>'; }).join('') : '<li class="empty" style="display:block">Rien à faire de votre côté pour l\'instant.</li>';
+
+  var pu = safeUrl(P.apercuUrl);
+  $('preview-block').hidden = !pu;
+  if (pu) $('preview-link').href = pu;
+
+  /* FAQ : questions de l'étape en cours d'abord, puis générales, puis les autres */
+  var rank = function (f) { return f.etape === cur ? 0 : (f.etape == null ? 1 : 2); };
+  var faqs = P.faq.map(function (f, idx) { return { f: f, idx: idx }; }).sort(function (a, b) { return rank(a.f) - rank(b.f) || a.idx - b.idx; });
+  $('faq-list').innerHTML = faqs.map(function (o) {
+    var f = o.f;
+    var tag = f.etape == null ? 'Général' : (E[f.etape] ? E[f.etape].titre : 'Général');
+    return '<details><summary><div><span class="faq-tag label">' + esc(tag) + '</span><span class="faq-q">' + esc(f.q) + '</span></div><span class="faq-plus">' + PLUS + '</span></summary><p class="faq-a">' + esc(f.a) + '</p></details>';
+  }).join('');
+
+  $('contact-mail').textContent = P.email;
+  $('contact-mail').href = 'mailto:' + P.email;
+  var wa = String(P.whatsapp || '').replace(/\D/g, '');
+  if (wa) { $('contact-wa').hidden = false; $('contact-wa').href = 'https://wa.me/' + wa; }
+
+  var items = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } }); }, { threshold: 0.12 });
+    items.forEach(function (el) { io.observe(el); });
+  } else { items.forEach(function (el) { el.classList.add('visible'); }); }
+
+  var c = document.querySelector('.custom-cursor');
+  window.addEventListener('mousemove', function (e) { c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px'; c.classList.add('on'); });
+  document.addEventListener('mouseleave', function () { c.classList.remove('on'); });
+  document.addEventListener('mouseover', function (e) { c.classList.toggle('hovered', !!e.target.closest('a, button, summary')); });
+})();
+</script>
+
+</html>
